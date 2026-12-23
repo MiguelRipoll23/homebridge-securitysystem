@@ -1,5 +1,17 @@
 # Changelog
 
+## v13.0.2-beta.1 - 2026-12-23
+
+<!-- Release notes generated using configuration in .github/release.yml at v13.0.2-beta.1 -->
+
+## What's Changed
+### 🐛 Bug Fixes
+* fix: keep tripped sensor on for one pulse when the alarm fires by @MiguelRipoll23 in https://github.com/MiguelRipoll23/homebridge-securitysystem/pull/1058
+
+
+**Full Changelog**: https://github.com/MiguelRipoll23/homebridge-securitysystem/compare/v13.0.1...v13.0.2-beta.1
+
+
 ## v13.0.1 - 2026-10-09
 
 <!-- Release notes generated using configuration in .github/release.yml at v13.0.1 -->
