@@ -45,6 +45,7 @@ function makeSystem(trippedMotionSensorSeconds: number, triggerSeconds: number) 
     isArming: false,
     isTripping: false,
     isKnocked: false,
+    availableTargetStates: [SecurityState.AWAY, SecurityState.OFF],
   } as any;
   const options = {
     trippedMotionSensor: true,
@@ -72,6 +73,8 @@ function makeSystem(trippedMotionSensorSeconds: number, triggerSeconds: number) 
   return {
     state,
     isDetected,
+    disarm: () => stateHandler.updateTargetState(SecurityState.OFF, OriginType.INTERNAL, 0),
+    arm: () => stateHandler.updateTargetState(SecurityState.AWAY, OriginType.INTERNAL, 0),
     trip: () => tripHandler.updateTripSwitch(true, OriginType.REGULAR_SWITCH, false),
   };
 }
@@ -108,7 +111,26 @@ describe('tripped motion sensor when the alarm fires', () => {
     vi.advanceTimersByTime(29_999);
     expect(system.isDetected()).toBe(true);
 
-    vi.advanceTimersByTime(1 + SENSOR_PULSE_MS);
+    vi.advanceTimersByTime(1);
+    expect(system.state.currentState).toBe(SecurityState.TRIGGERED);
+
+    vi.advanceTimersByTime(SENSOR_PULSE_MS - 1);
+    expect(system.isDetected()).toBe(true);
+
+    vi.advanceTimersByTime(1);
     expect(system.isDetected()).toBe(false);
+  });
+
+  it('is not turned off by the release of an earlier alarm', () => {
+    const system = makeSystem(0, 30);
+
+    system.trip();
+    vi.advanceTimersByTime(30_000);
+    system.disarm();
+    system.arm();
+    system.trip();
+    vi.advanceTimersByTime(SENSOR_PULSE_MS);
+
+    expect(system.isDetected()).toBe(true);
   });
 });

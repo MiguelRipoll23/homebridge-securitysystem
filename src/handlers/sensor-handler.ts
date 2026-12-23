@@ -5,6 +5,8 @@ import type { CharacteristicConstructor } from '../interfaces/hap-types-interfac
 
 /** Manages all motion sensor characteristic updates. */
 export class SensorHandler {
+  private trippedReleaseTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor(
     private readonly services: ServiceRegistry,
     private readonly Characteristic: CharacteristicConstructor,
@@ -40,6 +42,7 @@ export class SensorHandler {
   }
 
   setTrippedMotionSensor(value: boolean): void {
+    clearTimeout(this.trippedReleaseTimer);
     this.services.trippedMotionSensorService.updateCharacteristic(
       this.Characteristic.MotionDetected,
       value,
@@ -47,6 +50,7 @@ export class SensorHandler {
   }
 
   resetTrippedMotionSensor(): void {
+    clearTimeout(this.trippedReleaseTimer);
     const char = this.services.trippedMotionSensorService
       .getCharacteristic(this.Characteristic.MotionDetected);
     if (char.value) {
@@ -60,7 +64,8 @@ export class SensorHandler {
    * closely that HomeKit never sees it.
    */
   releaseTrippedMotionSensor(): void {
-    setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
+    clearTimeout(this.trippedReleaseTimer);
+    this.trippedReleaseTimer = setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
   }
 
   // ── Reset sensor ───────────────────────────────────────────────────────────
