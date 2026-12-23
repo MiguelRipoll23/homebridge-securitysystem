@@ -16,6 +16,8 @@ export class SensorHandler {
     reset: false,
   };
 
+  private trippedReleaseTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor(
     private readonly log: Logging,
     private readonly bus: EventBusService,
@@ -41,10 +43,12 @@ export class SensorHandler {
   }
 
   setTrippedMotionSensor(value: boolean): void {
+    clearTimeout(this.trippedReleaseTimer);
     this.setSensorValue('tripped', value);
   }
 
   resetTrippedMotionSensor(): void {
+    clearTimeout(this.trippedReleaseTimer);
     if (this.currentValueByKind.tripped) {
       this.setSensorValue('tripped', false);
     }
@@ -56,7 +60,8 @@ export class SensorHandler {
    * closely that HomeKit never sees it.
    */
   releaseTrippedMotionSensor(): void {
-    setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
+    clearTimeout(this.trippedReleaseTimer);
+    this.trippedReleaseTimer = setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
   }
 
   // ── Reset sensor ───────────────────────────────────────────────────────────
