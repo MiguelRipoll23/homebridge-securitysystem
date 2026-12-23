@@ -54,6 +54,15 @@ export class SensorHandler {
     }
   }
 
+  /**
+   * Turns the sensor off one pulse length from now. Used when the alarm fires:
+   * with no trigger delay an immediate reset would follow the activation so
+   * closely that HomeKit never sees it.
+   */
+  releaseTrippedMotionSensor(): void {
+    setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
+  }
+
   // ── Reset sensor ───────────────────────────────────────────────────────────
 
   pulseResetMotionSensor(): void {
