@@ -227,7 +227,7 @@ export class StateHandler {
 
   private handleTriggeredState(): void {
     this.timers.clearTrippedInterval();
-    this.sensorHandler.resetTrippedMotionSensor();
+    this.sensorHandler.releaseTrippedMotionSensor();
 
     this.timers.setResetTimer(this.options.resetMinutes * 60 * 1000, () => {
       this.log.info('Reset (Finished)');

@@ -111,6 +111,7 @@ function makeMockSensor() {
     resetArmingMotionSensor: vi.fn(),
     setTrippedMotionSensor: vi.fn(),
     resetTrippedMotionSensor: vi.fn(),
+    releaseTrippedMotionSensor: vi.fn(),
     pulseResetMotionSensor: vi.fn(),
     updateArmingMotionSensor: vi.fn(),
   };
@@ -353,7 +354,7 @@ describe('StateHandler.setCurrentState - tripped sensor reset', async () => {
   const { StateHandler } = await import('../handlers/state-handler.js');
   const { EventBusService } = await import('../services/event-bus-service.js');
 
-  it('resets tripped motion sensor when entering TRIGGERED', () => {
+  it('releases tripped motion sensor when entering TRIGGERED', () => {
     const state = makeState({ currentState: SecurityState.NIGHT });
     const bus = new EventBusService();
     const sensor = makeMockSensor() as any;
@@ -366,6 +367,6 @@ describe('StateHandler.setCurrentState - tripped sensor reset', async () => {
 
     handler.setCurrentState(SecurityState.TRIGGERED, OriginType.EXTERNAL);
 
-    expect(sensor.resetTrippedMotionSensor).toHaveBeenCalled();
+    expect(sensor.releaseTrippedMotionSensor).toHaveBeenCalled();
   });
 });

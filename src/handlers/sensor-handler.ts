@@ -16,6 +16,8 @@ export class SensorHandler {
     reset: false,
   };
 
+  private trippedReleaseTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor(
     private readonly log: Logging,
     private readonly bus: EventBusService,
@@ -41,13 +43,25 @@ export class SensorHandler {
   }
 
   setTrippedMotionSensor(value: boolean): void {
+    clearTimeout(this.trippedReleaseTimer);
     this.setSensorValue('tripped', value);
   }
 
   resetTrippedMotionSensor(): void {
+    clearTimeout(this.trippedReleaseTimer);
     if (this.currentValueByKind.tripped) {
       this.setSensorValue('tripped', false);
     }
+  }
+
+  /**
+   * Turns the sensor off one pulse length from now. Used when the alarm fires:
+   * with no trigger delay an immediate reset would follow the activation so
+   * closely that HomeKit never sees it.
+   */
+  releaseTrippedMotionSensor(): void {
+    clearTimeout(this.trippedReleaseTimer);
+    this.trippedReleaseTimer = setTimeout(() => this.resetTrippedMotionSensor(), SENSOR_PULSE_MS);
   }
 
   // ── Reset sensor ───────────────────────────────────────────────────────────
@@ -75,4 +89,4 @@ export class SensorHandler {
       this.setSensorValue(kind, false);
     }, SENSOR_PULSE_MS);
   }
-}
+}
