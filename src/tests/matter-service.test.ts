@@ -262,7 +262,7 @@ describe('MatterService', () => {
     expect(names).toEqual(['Trip']);
   });
 
-  it('does not re-register cached accessories and removes stale ones', async () => {
+  it('re-registers cached accessories so their handlers are attached, and removes stale ones', async () => {
     const state = makeState();
     const options = makeOptions({ tripSwitch: true });
     const { matter, service } = makeService(options, state);
@@ -274,7 +274,14 @@ describe('MatterService', () => {
 
     await service.registerAccessories(cached);
 
-    expect(matter.registerPlatformAccessories).not.toHaveBeenCalled();
+    // Handlers are closures and cannot be cached, so the restored accessory is
+    // registered again on every start - otherwise every command fails with
+    // "No handler registered for <uuid>.onOff.on".
+    const registered = registeredAccessories(matter);
+    expect(registered.map(accessory => accessory.UUID)).toEqual(['matter-uuid-switch-1']);
+    expect(registered[0].handlers?.onOff?.on).toBeDefined();
+    expect(registered[0].handlers?.onOff?.off).toBeDefined();
+
     expect(matter.unregisterPlatformAccessories).toHaveBeenCalledWith(
       'homebridge-securitysystem',
       'security-system',

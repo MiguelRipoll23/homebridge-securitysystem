@@ -86,9 +86,14 @@ export class MatterService {
 
   /**
    * Registers every configured Matter accessory and removes cached ones that are
-   * no longer configured. Accessories restored from Homebridge's cache are
-   * matched by UUID and adopted by the Matter server, so they are not
-   * re-registered. No-op when Matter is disabled on the bridge.
+   * no longer configured.
+   *
+   * Restored accessories are registered again as well: command handlers are
+   * closures and Homebridge cannot cache them, so an accessory that is only
+   * restored answers every command with "No handler registered for
+   * <uuid>.<cluster>.<command>". Registering it again attaches the handlers to
+   * the existing endpoint, so the device keeps its Matter identity.
+   * No-op when Matter is disabled on the bridge.
    */
   async registerAccessories(cachedAccessories: Map<string, MatterAccessory>): Promise<void> {
     // The documented guard: past this point api.matter is guaranteed to be
@@ -106,8 +111,7 @@ export class MatterService {
     this.addArmingLockSwitches(desired, matter);
     this.addMotionSensors(desired, matter);
 
-    const accessoriesToRegister = Array.from(desired.values())
-      .filter(accessory => !cachedAccessories.has(accessory.UUID));
+    const accessoriesToRegister = Array.from(desired.values());
     if (accessoriesToRegister.length > 0) {
       await matter.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, accessoriesToRegister);
       this.log.info(`Matter accessories registered: ${accessoriesToRegister.map(a => a.displayName).join(', ')}`);
