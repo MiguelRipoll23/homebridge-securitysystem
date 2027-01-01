@@ -1,5 +1,17 @@
 # Changelog
 
+## v13.0.2-beta.2 - 2027-01-01
+
+<!-- Release notes generated using configuration in .github/release.yml at v13.0.2-beta.2 -->
+
+## What's Changed
+### 🛠️ Other Changes
+* build: add support for Node.js 26 LTS by @MiguelRipoll23 in https://github.com/MiguelRipoll23/homebridge-securitysystem/pull/1062
+
+
+**Full Changelog**: https://github.com/MiguelRipoll23/homebridge-securitysystem/compare/v13.0.2-beta.1...v13.0.2-beta.2
+
+
 ## v13.0.2-beta.1 - 2026-12-23
 
 <!-- Release notes generated using configuration in .github/release.yml at v13.0.2-beta.1 -->
